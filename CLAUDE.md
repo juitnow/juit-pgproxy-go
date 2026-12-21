@@ -54,11 +54,19 @@ README.md (user view) and SKILL.md (agent view) together.
 
 - Design for phase 1 (drop-in for clients) is agreed: see DESIGN.md §2.
 - README.md and SKILL.md describe phase 1 as if it's built (docs first).
-- Go 1.27.5 is installed (`/opt/homebrew/bin/go`). `native/` holds a "Hello
-  world" `main.go`, `go.mod` (`go 1.27`), `main_test.go` (an `Example_main`
-  test that checks stdout). Run the tests with `npx plug test_native` (PlugJS
-  task in `build.ts`, runs `go test -count=1 ./...` in `native/`, never
-  cached; a failing test fails the task; `default` runs it before the build), or directly with `go -C native test ./...`.
+- Go 1.27.5 is installed (`/opt/homebrew/bin/go`). `native/` has `go.mod`
+  (`go 1.27`, pgx v5.13.0, go-toml v2.4.3), `main.go` (flags: `-show-config`
+  and the optional file; nothing else yet, no server) and `config.go`
+  (`loadConfig`: defaults, then `PGURL`, then the file, then `PGPROXYSECRET`;
+  `pgxpool()` builds the `pgxpool.Config`; `show()` prints TOML with the
+  secret and password as `***`). `config_test.go` covers the file, the
+  environment, `PGURL`, precedence, errors and redaction (each case runs
+  `show()` and checks lines). Run the tests with `npx plug test_native`
+  (PlugJS task in `build.ts`, runs `go test -count=1 ./...` in `native/`,
+  never cached; a failing test fails the task; `default` runs it before the
+  build), or directly with `go -C native test ./...`.
+- To check that a test really catches a bug without touching the sources, use
+  `go test -overlay` with a mutated copy of the file in the scratchpad.
 - Type-checking `build.ts` (TypeScript isn't installed) is on hold until the
   TypeScript sources exist: Pier's call.
 - Build: `npm run build` (PlugJS, `build.ts` at the root, written by Pier and
@@ -66,7 +74,9 @@ README.md (user view) and SKILL.md (agent view) together.
   `dist/native/<os>-<arch>/pgproxy-server` (static, `-trimpath`, `-s -w`).
   PlugJS's `exec()` returns a Promise: always `await` it. Its `env` option is
   merged over `process.env`. The earlier `native/build.sh` was deleted.
-- Git: Pier committed README.md, SKILL.md and CLAUDE.md in `f144cb9`.
+- Git: we work on branch `initial` (pushed to `origin/initial`). Pier
+  committed README.md, SKILL.md and CLAUDE.md in `f144cb9`; the Go skeleton
+  and PlugJS build are in `25c8a20`.
   **DESIGN.md is git-ignored on purpose** (it's in `.gitignore`), so it stays
   local. Pier commits; don't commit unless asked.
 

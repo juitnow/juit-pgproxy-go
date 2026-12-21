@@ -26,13 +26,14 @@ same protocol as the Node.js `@juit/pgproxy-server`, so the existing
 ## Usage
 
 ```
-pgproxy-server [-debug] [-version] [config.toml]
+pgproxy-server [-debug] [-version] [-show-config] [config.toml]
 ```
 
 | Option          | Meaning                           |
 | --------------- | --------------------------------- |
 | `-debug`        | Also log `[DEBUG]` lines          |
 | `-version`      | Print the version and exit        |
+| `-show-config`  | Print the configuration and exit  |
 | `config.toml`   | The configuration file (optional) |
 
 Without a configuration file every setting has its default, and the database
@@ -47,10 +48,22 @@ pgproxy-server
 
 Exit codes:
 
-* `0`: stopped normally (`SIGINT` or `SIGTERM`), or after `-version`.
+* `0`: stopped normally (`SIGINT` or `SIGTERM`), or after `-version` or
+  `-show-config`.
 * `1`: the configuration is invalid, or the database can't be reached at
   startup.
 * `2`: wrong command line: an unknown option, or more than one file.
+
+`-show-config` prints the configuration the proxy would run with, as TOML,
+once the file, `PGURL` and the environment variables are all applied. It
+doesn't connect to the database. The `[postgres]` section shows the
+connection as it was resolved: `host`, `port`, `dbname`, `user`, `password`,
+`connect_timeout` and every run-time parameter. **The secret and the password
+are never printed:** they show as `"***"` when set, and `""` when not.
+
+```sh
+pgproxy-server -show-config /etc/pgproxy-dev.toml
+```
 
 At startup the proxy opens one connection to the database and runs
 `SELECT now()`. If that fails, it logs the error and exits with code `1`, so a

@@ -28,8 +28,13 @@ database and user:
 
 ```sh
 PGPROXYSECRET='at least 8 characters' PGPASSWORD='db password' \
-  pgproxy-server [-debug] [-version] [/path/to/config.toml]
+  pgproxy-server [-debug] [-version] [-show-config] [/path/to/config.toml]
 ```
+
+To check a configuration without starting anything, add `-show-config`: it
+prints the effective settings as TOML (file, `PGURL` and environment merged)
+and exits with code `0`, or prints `[ERROR] <reason>` and exits with code `1`.
+The secret and the password always print as `"***"`.
 
 The file is optional. Without one, the database comes from `PGURL` and the
 `PG*` variables, and everything else keeps its default:
