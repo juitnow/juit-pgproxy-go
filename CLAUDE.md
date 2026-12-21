@@ -13,7 +13,7 @@ PostgreSQL. The original TypeScript monorepo is
 - CLI: `workspaces/cli/src/cli.mts`
 - clients: `workspaces/client*`
 
-Stack: Go ≥ 1.25, `github.com/jackc/pgx/v5` v5.13.0 (`pgconn` + `pgxpool`),
+Stack: Go 1.27 (`go 1.27` in `go.mod`), `github.com/jackc/pgx/v5` v5.13.0 (`pgconn` + `pgxpool`),
 `github.com/coder/websocket`, `github.com/pelletier/go-toml/v2`. Built with
 `CGO_ENABLED=0`.
 
@@ -21,7 +21,7 @@ Stack: Go ≥ 1.25, `github.com/jackc/pgx/v5` v5.13.0 (`pgconn` + `pgxpool`),
 
 | File | Audience | Rule |
 |---|---|---|
-| `DESIGN.md` | Pier and Claude | Living design document: agreed decisions and the reasons for them. Not committed. Record each new decision here when it's made |
+| `DESIGN.md` | Pier and Claude | Living design document: agreed decisions and the reasons for them. Record each new decision here when it's made |
 | `README.md` | People running the proxy | Describe only behaviour as the user sees it. Pier reads it as a pretend user to spot things to change. Update it in the same change as the behaviour |
 | `SKILL.md` | AI agents using the proxy | Task-oriented: how to run it, configure it, and talk to it. Update it whenever README.md or the wire protocol changes. Check it against README.md for contradictions |
 | `CLAUDE.md` | Claude | This file |
@@ -54,13 +54,30 @@ README.md (user view) and SKILL.md (agent view) together.
 
 - Design for phase 1 (drop-in for clients) is agreed: see DESIGN.md §2.
 - README.md and SKILL.md describe phase 1 as if it's built (docs first).
-- **No Go code exists yet.** Go isn't installed on this machine.
-- Git: only the initial commit (README stub). DESIGN.md, README.md, CLAUDE.md
-  and SKILL.md aren't committed. Don't commit unless Pier asks.
+- Go 1.27.5 is installed (`/opt/homebrew/bin/go`). `native/` holds a "Hello
+  world" `main.go`, `go.mod` (`go 1.27`), `main_test.go` (an `Example_main`
+  test that checks stdout). Run the tests with `npx plug test_native` (PlugJS
+  task in `build.ts`, runs `go test -count=1 ./...` in `native/`, never
+  cached; a failing test fails the task; `default` runs it before the build), or directly with `go -C native test ./...`.
+- Type-checking `build.ts` (TypeScript isn't installed) is on hold until the
+  TypeScript sources exist: Pier's call.
+- Build: `npm run build` (PlugJS, `build.ts` at the root, written by Pier and
+  fixed by Claude) cross-compiles darwin/linux × arm64/x64 into
+  `dist/native/<os>-<arch>/pgproxy-server` (static, `-trimpath`, `-s -w`).
+  PlugJS's `exec()` returns a Promise: always `await` it. Its `env` option is
+  merged over `process.env`. The earlier `native/build.sh` was deleted.
+- Git: Pier committed README.md, SKILL.md and CLAUDE.md in `f144cb9`.
+  **DESIGN.md is git-ignored on purpose** (it's in `.gitignore`), so it stays
+  local. Pier commits; don't commit unless asked.
 
 ## Decisions agreed with Pier (details in DESIGN.md)
 
 - Language: Go + pgconn/pgxpool. Rust and libpq were rejected.
+- Layout: Go module in `native/` (`go.mod` there, module
+  `github.com/juitnow/juit-pgproxy-go/native`, flat `package main`). Builds go
+  to `dist/native/<os>-<arch>/pgproxy-server` using Node's names (`x64`, not
+  `amd64`). The root holds the Node side (`package.json`, `tsconfig.json`,
+  PlugJS `build.ts`). The TypeScript wrapper's layout is still undecided.
 - One process per database/user, under systemd, behind an AWS ALB. This stays.
 - Phase 1 keeps the wire protocol (POST, WebSocket, token, health check). The
   CLI and config are new.

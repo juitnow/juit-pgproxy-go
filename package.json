@@ -1,0 +1,22 @@
+{
+  "name": "@juitnow/juit-pgproxy-go",
+  "version": "0.0.1",
+  "description": "PostgreSQL Proxy over HTTP and WebSockets (Native Component)",
+  "homepage": "https://github.com/juitnow/juit-pgproxy-go#readme",
+  "bugs": {
+    "url": "https://github.com/juitnow/juit-pgproxy-go/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Juit Developers <developers@juit.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/juitnow/juit-pgproxy-go.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "plug"
+  },
+  "devDependencies": {
+    "@plugjs/plug": "^0.7.23"
+  }
+}
